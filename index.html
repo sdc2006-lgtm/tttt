@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة الدروس الفنية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8B6B4D 0%, #D7B98D 100%);
+            color: #5D4037;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 251, 245, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(93, 64, 55, 0.3);
+            overflow: hidden;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #A1887F;
+        }
+        
+        h1 {
+            color: #5D4037;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #8B6B4D;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .intro {
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            color: #5D4037;
+        }
+        
+        .lessons-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .lesson-card {
+            background: linear-gradient(to right, #8B6B4D, #A1887F);
+            color: #FFF8E1;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(139, 107, 77, 0.3);
+            transition: transform 0.3s;
+            border: 1px solid #5D4037;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(139, 107, 77, 0.4);
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, #8B6B4D, #A1887F);
+            color: #FFF8E1;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(139, 107, 77, 0.3);
+            margin-top: 20px;
+            border: 2px solid #5D4037;
+            font-weight: 600;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(139, 107, 77, 0.5);
+            background: linear-gradient(to right, #A1887F, #8B6B4D);
+        }
+        
+        .preparing {
+            display: none;
+            margin: 30px 0;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #F5EBD9;
+            border-top: 6px solid #8B6B4D;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #F5EBD9;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid #A1887F;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #8B6B4D, #A1887F);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        
+        .question-box {
+            background: linear-gradient(to bottom, #FFF8E1, #F5EBD9);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(139, 107, 77, 0.2);
+            margin-bottom: 25px;
+            border: 2px solid #A1887F;
+            transition: all 0.3s;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #5D4037;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: #FFF8E1;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #A1887F;
+            text-align: right;
+            font-size: 1.1rem;
+            color: #5D4037;
+        }
+        
+        .option:hover {
+            background-color: #F5EBD9;
+            transform: translateX(-5px);
+            box-shadow: 0 4px 8px rgba(139, 107, 77, 0.2);
+        }
+        
+        .correct {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #388E3C;
+        }
+        
+        .incorrect {
+            background-color: #F44336;
+            color: white;
+            border-color: #D32F2F;
+        }
+        
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, #8B6B4D, #A1887F);
+            color: #FFF8E1;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(139, 107, 77, 0.3);
+            border: 2px solid #5D4037;
+        }
+        
+        .result h2 {
+            margin-bottom: 15px;
+        }
+        
+        .celebration {
+            font-size: 3rem;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background-color: #FFF8E1;
+            color: #8B6B4D;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            border: 2px solid #5D4037;
+            font-weight: 600;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(139, 107, 77, 0.3);
+            background-color: #F5EBD9;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #A1887F;
+            color: #8B6B4D;
+            font-size: 0.9rem;
+        }
+        
+        .lesson-badge {
+            display: inline-block;
+            background-color: #8B6B4D;
+            color: #FFF8E1;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="intro-screen">
+            <h1>مسابقة الدروس الفنية</h1>
+            <p class="subtitle">اختبر معرفتك في الفنون التشكيلية والخط العربي والخزف</p>
+            
+            <div class="intro">
+                <p>مرحباً بك في مسابقة الدروس الفنية! هذه المسابقة مصممة لاختبار معرفتك في مجالات الفنون المختلفة.</p>
+                <p>ستجد أسئلة حول المواضيع التالية:</p>
+            </div>
+            
+            <div class="lessons-list">
+                <div class="lesson-card">الفن التشكيلي المعاصر</div>
+                <div class="lesson-card">القيم التشكيلية للخط العربي</div>
+                <div class="lesson-card">طباعة الشاشة الحرارية</div>
+                <div class="lesson-card">خزفياتي عربية</div>
+                <div class="lesson-card">هوية الخزف العربي</div>
+            </div>
+            
+            <p class="intro">المسابقة تتكون من 50 سؤالاً (10 أسئلة لكل موضوع). اضغط على الزر أدناه لبدء المسابقة!</p>
+            
+            <button class="start-btn" id="startBtn">ابدأ المسابقة</button>
+        </div>
+        
+        <div class="preparing" id="preparingScreen">
+            <h2>جاري تحضير المسابقة...</h2>
+            <div class="loader"></div>
+            <p>يرجى الانتظار قليلاً</p>
+        </div>
+        
+        <div class="quiz-container" id="quizContainer">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            
+            <div class="question-box">
+                <h2 class="question-text" id="questionText">السؤال يظهر هنا</h2>
+                <div class="lesson-badge" id="lessonBadge">اسم الدرس</div>
+                <div class="options" id="optionsContainer">
+                    <!-- سيتم إضافة الخيارات هنا عبر JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="result" id="resultScreen">
+            <h2>تهانينا! لقد أكملت المسابقة</h2>
+            <div class="celebration" id="celebrationEmoji">🎉</div>
+            <p id="scoreText">لقد حصلت على X من Y إجابة صحيحة</p>
+            <button class="restart-btn" id="restartBtn">إعادة المسابقة</button>
+        </div>
+        
+        <div class="footer">
+            <p>مسابقة الدروس الفنية - جميع الحقوق محفوظة &copy; 2023</p>
+        </div>
+    </div>
+
+    <audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" preload="auto"></audio>
+    <audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" preload="auto"></audio>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            // الفن التشكيلي المعاصر (10 أسئلة)
+            {
+                question: "الفن التشكيلي المعاصر هو امتداد للفن الحديث ويشمل الأعمال الفنية المنتجة في وقتنا الحالي.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "أي من هذه الخصائص تنتمي للفن التشكيلي المعاصر؟",
+                options: ["التقليدية", "التركيز على المناظر الطبيعية", "التجريب واستخدام الوسائط المتعددة", "الالتزام بالقواعد الكلاسيكية"],
+                correct: 2,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "الفن التشكيلي المعاصر لا يعترف بحدود بين الفنون المختلفة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "من أشهر فناني الفن التشكيلي المعاصر:",
+                options: ["ليوناردو دافنشي", "بابلو بيكاسو", "بانكسي", "كلود مونيه"],
+                correct: 2,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "الفن التشكيلي المعاصر يركز فقط على الجماليات وليس على المفاهيم.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "أي من هذه المواد قد يستخدمها فنان معاصر؟",
+                options: ["الزيت على القماش فقط", "الفحم والألوان المائية فقط", "أي مادة بما في ذلك المواد الرقمية والمركبة", "الرخام والبرونز فقط"],
+                correct: 2,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "الفن التشكيلي المعاصر غالباً ما يتناول قضايا اجتماعية وسياسية.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "أي من هذه الأنماط يعتبر جزءاً من الفن التشكيلي المعاصر؟",
+                options: ["الباروك", "الروكوكو", "فن الفيديو", "الكلاسيكية"],
+                correct: 2,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "الفن التشكيلي المعاصر يرفض فكرة أن الفن يجب أن يكون جميلاً فقط.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            {
+                question: "المعارض الفنية للمعاصرين غالباً ما تقام في:",
+                options: ["المتاحف التقليدية فقط", "المعارض المتخصصة ومساحات بديلة", "القصور الملكية فقط", "لا شيء مما ذكر"],
+                correct: 1,
+                lesson: "الفن التشكيلي المعاصر"
+            },
+            
+            // القيم التشكيلية للخط العربي (10 أسئلة)
+            {
+                question: "الخط العربي يعتبر من أهم الفنون الإسلامية.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "أي من هذه الخطوط يعتبر من الخطوط العربية الأساسية؟",
+                options: ["النسخ", "الكوفي", "الثلث", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "الخط الكوفي يتميز بزواياه الحادة واستقامة حروفه.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "أي من هذه العناصر يعتبر من القيم التشكيلية في الخط العربي؟",
+                options: ["التوازن", "الانسجام", "التناسب", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "الخط العربي يستخدم فقط للكتابة ولا يمكن اعتباره شكلاً فنياً قائماً بذاته.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "من أشهر خطاطي العالم العربي:",
+                options: ["حامد الآمدي", "يوكو أونو", "بابلو بيكاسو", "ليوناردو دافنشي"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "الخط الثلث يعتبر من أصعب الخطوط العربية ويتطلب مهارة عالية.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "أداة الكتابة الأساسية في الخط العربي التقليدي هي:",
+                options: ["القلم الجاف", "القلم الرصاص", "القلم البوص", "الفرشاة"],
+                correct: 2,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "الخط الديواني يستخدم principalmente في:",
+                options: ["المراسلات الرسمية والدواوين", "الكتابة اليومية", "الزخرفة المعمارية", "اللوحات الفنية فقط"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            {
+                question: "التذهيب في الخط العربي يعني:",
+                options: ["استخدام الحبر الذهبي في التزيين", "كتابة الخط بحروف ذهبية", "نوع من أنواع الخطوط", "لا شيء مما ذكر"],
+                correct: 0,
+                lesson: "القيم التشكيلية للخط العربي"
+            },
+            
+            // طباعة الشاشة الحرارية (10 أسئلة)
+            {
+                question: "طباعة الشاشة الحرارية هي تقنية طباعة تستخدم الحرارة لنقل التصميمات على الأسطح.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "أي من هذه المواد يمكن استخدامها في طباعة الشاشة الحرارية؟",
+                options: ["القطن فقط", "البوليستر فقط", "الحرير فقط", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "في طباعة الشاشة الحرارية، يجب أن تكون الشاشة مصنوعة من المعدن فقط.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "أي من هذه يعد من مزايا طباعة الشاشة الحرارية؟",
+                options: ["إنتاج كميات كبيرة بسرعة", "تكلفة عالية جداً", "عدم ديمومة الألوان", "صعوبة في تنفيذ التصاميم المعقدة"],
+                correct: 0,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "الحريرة (الإيمولسيون) تستخدم في تحضير الشاشة للطباعة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "أي من هذه الأدوات أساسية في طباعة الشاشة الحرارية؟",
+                options: ["المكبس الحراري", "الشاشة الحريرية", "الماسك", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "في طباعة الشاشة الحرارية، يمكن طباعة لون واحد فقط في كل مرة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "أي من هذه الخطوات تأتي بعد الانتهاء من الطباعة بالشاشة الحرارية؟",
+                options: ["التجفيف", "التثبيت الحراري", "الغسل", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "طباعة الشاشة الحرارية مناسبة للطباعة على الأسطح المسطحة فقط.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            {
+                question: "أي من هذه المنتجات يمكن طباعتها بالشاشة الحرارية؟",
+                options: ["الملابس", "الأكواب", "اللوحات الإعلانية", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "طباعة الشاشة الحرارية"
+            },
+            
+            // خزفياتي عربية (10 أسئلة)
+            {
+                question: "الخزف العربي يتميز بتقنيات متطورة وتصاميم فنية راقية.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "أي من هذه المدن العربية اشتهرت تاريخياً بالخزف؟",
+                options: ["الفسطاط", "الرقة", "الفسيفساء", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "التزجيج (الطلاء الزجاجي) يستخدم في الخزف لإعطاء سطح أملس ولامع.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "أي من هذه العناصر الزخرفية شائعة في الخزف العربي؟",
+                options: ["الزخارف النباتية", "الخط العربي", "الأشكال الهندسية", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "الخزف ذو البريق المعدني هو ابتكار عربي إسلامي.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "أي من هذه الألوان كان شائعاً في الخزف العربي القديم؟",
+                options: ["الأزرق الكوبالت", "الفيروزي", "الأخضر", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "التقنية التي يتم فيها حفر الزخارف على سطح الطين تسمى:",
+                options: ["التزجيج", "النقش", "التشكيل بالحبال", "القلب"],
+                correct: 1,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "الخزف العربي تأثر بفنون الحضارات المجاورة مثل الفارسية والبيزنطية.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "أي من هذه الأدوات يستخدم في تشكيل الخزف؟",
+                options: ["العجلة", "السكين", "الفرشاة", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "خزفياتي عربية"
+            },
+            {
+                question: "الخزف العربي الحديث يحاول الجمع بين التراث والحداثة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "خزفياتي عربية"
+            },
+            
+            // هوية الخزف العربي (10 أسئلة)
+            {
+                question: "هوية الخزف العربي تعبر عن الخصائص الفنية والثقافية المميزة للخزف في العالم العربي.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "أي من هذه العناصر يساهم في تشكيل هوية الخزف العربي؟",
+                options: ["التراث الثقافي", "المواد المحلية", "التقنيات التقليدية", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "هوية الخزف العربي ثابتة ولا تتغير مع الزمن.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "أي من هذه الخصائص تميز الخزف العربي؟",
+                options: ["استخدام الألوان الزاهية", "الزخارف الإسلامية", "التقنيات المتطورة", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "الخزف الأندلسي يعتبر جزءاً من التراث الخزفي العربي.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "أي من هذه الدول العربية تشتهر بالخزف في العصر الحديث؟",
+                options: ["تونس", "المغرب", "مصر", "جميع ما ذكر"],
+                correct: 3,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "الخزف العربي التقليدي كان يستخدم principalmente للأغراض العملية وليس الفنية.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "أي من هذه التقنيات تعتبر من الابتكارات العربية في مجال الخزف؟",
+                options: ["التزجيج القصديري", "البريق المعدني", "كلاهما", "لا شيء مما ذكر"],
+                correct: 2,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "هوية الخزف العربي تتأثر بالبيئة والموارد الطبيعية المتاحة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "هوية الخزف العربي"
+            },
+            {
+                question: "الخزف العربي المعاصر يحاول الحفاظ على الهوية مع مواكبة العصر.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                lesson: "هوية الخزف العربي"
+            }
+        ];
+
+        // العناصر الرئيسية في الصفحة
+        const startBtn = document.getElementById('startBtn');
+        const introScreen = document.querySelector('.intro-screen');
+        const preparingScreen = document.getElementById('preparingScreen');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionText = document.getElementById('questionText');
+        const lessonBadge = document.getElementById('lessonBadge');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const scoreText = document.getElementById('scoreText');
+        const restartBtn = document.getElementById('restartBtn');
+        const correctSound = document.getElementById('correctSound');
+        const wrongSound = document.getElementById('wrongSound');
+        const celebrationEmoji = document.getElementById('celebrationEmoji');
+
+        // متغيرات المسابقة
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        // بدء المسابقة
+        startBtn.addEventListener('click', startQuiz);
+
+        // إعادة المسابقة
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            // إخفاء شاشة البداية وإظهار شاشة التحضير
+            introScreen.style.display = 'none';
+            preparingScreen.style.display = 'block';
+            
+            // خلط الأسئلة عشوائياً
+            shuffleArray(questions);
+            
+            // بعد 3 ثوانٍ، إظهار أول سؤال
+            setTimeout(() => {
+                preparingScreen.style.display = 'none';
+                quizContainer.style.display = 'block';
+                showQuestion();
+            }, 3000);
+        }
+
+        function showQuestion() {
+            // تحديث شريط التقدم
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // عرض السؤال الحالي
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            lessonBadge.textContent = currentQuestion.lesson;
+            
+            // مسح الخيارات السابقة
+            optionsContainer.innerHTML = '';
+            
+            // إضافة الخيارات الجديدة
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            // تعطيل جميع الخيارات بعد الاختيار
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // التحقق من الإجابة
+            if (selectedIndex === currentQuestion.correct) {
+                // الإجابة صحيحة
+                options[selectedIndex].classList.add('correct');
+                correctSound.play();
+                score++;
+                
+                // تأثير للاحتفال بالإجابة الصحيحة
+                createConfetti();
+            } else {
+                // الإجابة خاطئة
+                options[selectedIndex].classList.add('incorrect');
+                options[currentQuestion.correct].classList.add('correct');
+                wrongSound.play();
+            }
+            
+            // حفظ إجابة المستخدم
+            userAnswers.push({
+                question: currentQuestion.question,
+                userAnswer: currentQuestion.options[selectedIndex],
+                correctAnswer: currentQuestion.options[currentQuestion.correct],
+                isCorrect: selectedIndex === currentQuestion.correct
+            });
+            
+            // الانتقال إلى السؤال التالي بعد ثانيتين
+            setTimeout(() => {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2000);
+        }
+
+        function showResult() {
+            // إخفاء مسابقة الأسئلة وإظهار النتيجة
+            quizContainer.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // عرض النتيجة
+            scoreText.textContent = `لقد حصلت على ${score} من ${questions.length} إجابة صحيحة`;
+            
+            // تأثير احتفالي حسب النتيجة
+            if (score >= questions.length * 0.8) {
+                celebrationEmoji.textContent = "🎉🏆✨";
+            } else if (score >= questions.length * 0.6) {
+                celebrationEmoji.textContent = "🎉👍";
+            } else {
+                celebrationEmoji.textContent = "👏";
+            }
+            
+            // إنشاء تأثيرات احتفالية
+            createConfetti();
+        }
+
+        function restartQuiz() {
+            // إعادة تعيين المتغيرات
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            // إعادة خلط الأسئلة
+            shuffleArray(questions);
+            
+            // إخفاء النتيجة وإظهار شاشة البداية
+            resultScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+
+        // دالة لخلط العناصر في المصفوفة عشوائياً
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // دالة لإنشاء تأثير الاحتفال (الكونفيتي)
+        function createConfetti() {
+            const colors = ['#8B6B4D', '#A1887F', '#5D4037', '#D7B98D', '#FFF8E1'];
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.opacity = '0.8';
+                confetti.style.zIndex = '9999';
+                
+                container.appendChild(confetti);
+                
+                // تحريك الكونفيتي
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+                
+                // إزالة الكونفيتي بعد انتهاء الحركة
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+    </script>
+</body>
+</html>
